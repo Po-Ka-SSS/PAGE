@@ -144,6 +144,18 @@
       border-radius: 27px;
       object-fit: cover;
       box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset;
+      transition: filter 0.25s ease;
+    }
+
+    .avatar {
+      cursor: pointer;
+    }
+
+    .avatar:hover img { filter: brightness(1.08); }
+
+    .avatar:focus-visible {
+      outline: 2px solid rgba(140, 190, 255, 0.85);
+      outline-offset: 4px;
     }
 
     .eyebrow {
@@ -386,15 +398,94 @@
       background: rgba(120, 170, 255, 0.22);
     }
 
+    /* ---------- kiss easter egg ---------- */
+
+    .kiss-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .kiss-layer.on {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .kiss-layer.out {
+      opacity: 0;
+      visibility: visible;
+      transition: opacity 0.3s ease;
+    }
+
+    .kiss-avatar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 110px;
+      height: 110px;
+      padding: 3px;
+      border-radius: 24px;
+      background: linear-gradient(150deg, rgba(130, 182, 255, 0.65), rgba(38, 78, 170, 0.15) 70%);
+      box-shadow:
+        0 40px 100px -20px rgba(0, 10, 35, 0.95),
+        0 0 90px rgba(70, 140, 255, 0.28);
+      opacity: 0;
+      overflow: hidden;
+      transform-origin: 50% 50%;
+      transition: transform 0.45s cubic-bezier(0.22, 0.9, 0.28, 1.12), opacity 0.2s ease;
+      will-change: transform;
+    }
+
+    .kiss-layer.on .kiss-avatar { opacity: 1; }
+
+    .kiss-avatar img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      object-fit: cover;
+    }
+
+    .kiss-mark {
+      position: absolute;
+      left: 50%;
+      top: 51%;
+      width: min(58vmin, 560px);
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(-12deg) scale(0.55);
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+      filter: drop-shadow(0 24px 60px rgba(255, 60, 90, 0.28));
+      will-change: transform, opacity;
+    }
+
+    .kiss-mark svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .kiss-layer.kissed .kiss-mark {
+      opacity: 1;
+      transform: translate(-50%, -50%) rotate(-10deg) scale(1);
+    }
+
+    .kiss-layer.fading .kiss-mark {
+      opacity: 0;
+      transition: opacity 2s linear;
+    }
+
     /* ---------- cursor glow ---------- */
 
     .cursor-glow {
       position: fixed;
       top: 0;
       left: 0;
-      width: 620px;
-      height: 620px;
-      margin: -310px 0 0 -310px;
+      width: 310px;
+      height: 310px;
+      margin: -155px 0 0 -155px;
       border-radius: 50%;
       pointer-events: none;
       z-index: 5;
@@ -465,9 +556,48 @@
 </head>
 <body>
   <div class="cursor-glow" aria-hidden="true"></div>
+
+  <div class="kiss-layer" aria-hidden="true">
+    <div class="kiss-avatar"><img src="Images/PoKaSSS.webp" alt=""></div>
+    <div class="kiss-mark">
+      <svg viewBox="0 0 240 170" aria-hidden="true">
+        <defs>
+          <linearGradient id="kissGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff7f8b"/>
+            <stop offset="0.45" stop-color="#ee3b52"/>
+            <stop offset="1" stop-color="#a3152b"/>
+          </linearGradient>
+          <filter id="kissRough" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+            <feGaussianBlur in="rough" stdDeviation="0.35"/>
+          </filter>
+          <clipPath id="kissClip">
+            <path d="M16 76C26 48 52 36 80 44c16 5 28 14 40 14s24-9 40-14c28-8 54 4 64 32-28 10-64 16-104 16S44 86 16 76Z"/>
+            <path d="M26 98c32 0 64-2 94-2s58 2 94 2c-12 34-48 52-94 52s-82-18-94-52Z"/>
+          </clipPath>
+        </defs>
+        <g filter="url(#kissRough)">
+          <path d="M16 76C26 48 52 36 80 44c16 5 28 14 40 14s24-9 40-14c28-8 54 4 64 32-28 10-64 16-104 16S44 86 16 76Z" fill="url(#kissGrad)"/>
+          <path d="M26 98c32 0 64-2 94-2s58 2 94 2c-12 34-48 52-94 52s-82-18-94-52Z" fill="url(#kissGrad)"/>
+          <g clip-path="url(#kissClip)" stroke="#6f0a1c" stroke-opacity="0.13" stroke-width="1.6" stroke-linecap="round" fill="none">
+            <path d="M52 36c3 22 3 44-2 66"/>
+            <path d="M70 30c3 26 3 54-2 78"/>
+            <path d="M88 34c2 28 2 56-1 80"/>
+            <path d="M106 38c1 28 1 54 0 78"/>
+            <path d="M124 40c0 28 0 54 0 76"/>
+            <path d="M142 40c-1 28-1 54 0 76"/>
+            <path d="M160 38c-2 28-2 54 1 78"/>
+            <path d="M178 34c-3 26-3 54 1 78"/>
+            <path d="M194 38c-3 20-3 42 1 62"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
   <main class="portfolio">
     <section class="intro" aria-labelledby="name">
-      <div class="avatar">
+      <div class="avatar" role="button" tabindex="0" aria-label="Kiss the avatar">
         <img src="Images/PoKaSSS.webp" alt="PoKaSSS avatar" width="512" height="512">
       </div>
 
@@ -593,6 +723,78 @@
       window.addEventListener("pointermove", move, { passive: true });
       document.documentElement.addEventListener("pointerleave", hide);
       window.addEventListener("blur", hide);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var avatar = document.querySelector(".avatar");
+      var layer = document.querySelector(".kiss-layer");
+      var stage = layer.querySelector(".kiss-avatar");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var busy = false;
+      var timers = [];
+
+      function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+
+      function reset() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        layer.classList.remove("on", "kissed", "fading", "out");
+        stage.style.cssText = "";
+        busy = false;
+      }
+
+      function kiss() {
+        if (busy) return;
+        busy = true;
+
+        var r = avatar.getBoundingClientRect();
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var target = Math.max(220, Math.min(380, Math.min(vw, vh) * 0.34));
+
+        stage.style.width = r.width + "px";
+        stage.style.height = r.height + "px";
+        stage.style.left = r.left + "px";
+        stage.style.top = r.top + "px";
+        stage.style.transform = "none";
+
+        layer.classList.add("on");
+
+        var dx = vw / 2 - (r.left + r.width / 2);
+        var dy = vh / 2 - (r.top + r.height / 2);
+        var end = "translate(" + dx + "px," + dy + "px) scale(" + target / r.width + ")";
+
+        if (reduce.matches) {
+          stage.style.transition = "none";
+          stage.style.transform = end;
+          later(function () { layer.classList.add("kissed"); }, 20);
+          later(function () { layer.classList.add("fading"); }, 1350);
+          later(function () { layer.classList.add("out"); }, 3350);
+          later(reset, 3720);
+          return;
+        }
+
+        void stage.offsetWidth;
+        stage.style.transform = end;
+
+        later(function () { layer.classList.add("kissed"); }, 430);
+        later(function () { layer.classList.add("fading"); }, 1730);
+        later(function () { stage.style.transform = "none"; }, 3730);
+        later(reset, 4210);
+      }
+
+      avatar.addEventListener("click", function (e) {
+        if (e.button === 0) kiss();
+      });
+
+      avatar.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          kiss();
+        }
+      });
     })();
   </script>
 </body>
